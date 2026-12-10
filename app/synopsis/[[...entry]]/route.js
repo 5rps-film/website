@@ -20,7 +20,7 @@ const headers = {
   "Vercel-CDN-Cache-Control": "no-store",
   "X-Robots-Tag": "noindex, nofollow, noarchive",
   "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
+  "Referrer-Policy": "same-origin",
   Vary: "Cookie, Accept-Language, Accept-Encoding",
 };
 let pack;
