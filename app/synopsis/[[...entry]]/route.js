@@ -75,7 +75,8 @@ async function serve(request, { params }) {
     } else out.append("Set-Cookie", clearSession);
     return new Response(null, { status: 303, headers: out });
   }
-  if (!hasSession(config, request)) {
+  const priorConfig = accessConfig("V1");
+  if (!hasSession(config, request) && !(priorConfig && hasSession(priorConfig, request))) {
     return html
       ? new Response(request.method === "HEAD" ? null : loginPage(lang), {
           headers: loginHeaders,
