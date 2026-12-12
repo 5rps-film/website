@@ -29,8 +29,10 @@ async function serve(request, { params }) {
   const html = segments.length === 0;
   const lang = chosenLanguage(request);
   const config = accessConfig();
-  if (!config) return new Response(null, { status: 503, headers });
-  const key = config.key;
+  // Only the pack key rotates when the synopsis is republished.
+  const key = Buffer.from(process.env.SYNOPSIS_CONTENT_KEY || "", "base64");
+  if (!config || key.length !== 32)
+    return new Response(null, { status: 503, headers });
   const loginHeaders = new Headers({
     ...headers,
     "Content-Type": "text/html; charset=utf-8",

@@ -1,17 +1,13 @@
-import { randomBytes, createCipheriv, createHmac } from "node:crypto";
+import { randomBytes, createCipheriv } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { brotliCompressSync } from "node:zlib";
-const [web, configPath, ...accounts] = process.argv.slice(2);
-if (!web || !configPath || !accounts.length) throw Error("Expected web directory, new secret file and account files");
+// Content releases never replace account verifiers or session signing keys.
+const [web, keyPath, ...extra] = process.argv.slice(2);
+if (!web || !keyPath || extra.length)
+  throw Error("Expected web directory and new content key file only");
 const key = randomBytes(32);
-const proofs = accounts.map(file => {
- const lines=readFileSync(file,"utf8").trimEnd().split(/\r?\n/);
- if(lines.length!==2||!lines[0]||!lines[1]||lines[0].includes(":"))throw Error("Expected username and password on separate lines");
- return createHmac("sha256",key).update(lines.join(":")).digest("hex");
-});
-if(new Set(proofs).size!==accounts.length)throw Error("Duplicate account");
-writeFileSync(configPath,JSON.stringify({key:key.toString("base64"),proofs}),{mode:0o600,flag:"wx"});
+writeFileSync(keyPath, key.toString("base64"), { mode: 0o600, flag: "wx" });
 let pos=0;const parts=[],index={};
 for(const leaf of ["index.html",...readdirSync(join(web,"assets")).sort()]){
  if(leaf!=="index.html"&&!/^[0-9a-f]{64}\.(?:webp|jpg|png)$/.test(leaf))throw Error("Unexpected asset name");
